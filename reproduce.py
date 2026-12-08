@@ -62,9 +62,6 @@ def main() -> int:
         else:
             print("\nproverif not on PATH; skipping the symbolic models")
 
-    run([PY, "plot_results.py"], ROOT / "figures")
-    run([PY, "make_figures.py"], ROOT / "figures")
-
     if not args.skip_tex:
         if shutil.which("latexmk"):
             run(["latexmk", "-pdf", "-interaction=nonstopmode", "veil.tex"], ROOT)

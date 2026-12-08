@@ -27,17 +27,16 @@ MSIS estimate, and the ProVerif models.
 | `c/veil_kernels.c` | standalone NTT and sparse multiplication kernel |
 | `estimator/` | lattice-estimator (SageMath) scripts for the MSIS instance of the ring layer |
 | `proverif/` | symbolic models of the enrollment protocol (honest and compromised) |
-| `figures/` | plotting scripts: sizes, chi-square, probe, C-vs-Python cost, detector AUC |
 | `REPRODUCE.md` | environment, commands, expected values, caveats |
 
 ## Requirements
 
 ```
-pip install numpy matplotlib pillow pqcrypto "fonttools==4.51.0"
+pip install numpy pqcrypto
 ```
 
-`fonttools` is pinned because newer builds fail to load in some Windows runtimes,
-which breaks the PDF backend of matplotlib.
+The plotting scripts behind the figures are not part of this repository; the
+figures are generated from the JSON files in `prototype/results/`.
 
 The C signer needs `libcrypto` (OpenSSL 3). On Linux:
 
