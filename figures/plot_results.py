@@ -42,9 +42,9 @@ plt.rcParams.update({
 
 
 def save(fig, name):
-    fig.tight_layout()
-    fig.savefig(OUT / f"{name}.pdf")
-    fig.savefig(OUT / f"{name}.png", dpi=300)
+    fig.tight_layout(pad=0.15)
+    fig.savefig(OUT / f"{name}.pdf", bbox_inches="tight", pad_inches=0.01)
+    fig.savefig(OUT / f"{name}.png", dpi=400, bbox_inches="tight", pad_inches=0.01)
     plt.close(fig)
 
 
@@ -70,16 +70,28 @@ p = json.loads((RES / "probe_vs_t.json").read_text(encoding="utf-8"))
 ts = sorted(int(k) for k in p)
 acc = [p[str(t)]["argmin_acc"] for t in ts]
 chance = [p[str(t)]["chance"] for t in ts]
-fig, ax = plt.subplots(figsize=(3.4, 2.4))
-ax.plot(ts, acc, "o-", color="#4c72b0", label="signer probe (argmin)")
-ax.plot(ts, chance, "s--", color="#888888", ms=3, label="chance (1/n)")
+M, ld = 39, 1024
+shell = [1 - (1 - M / 2 ** (t - 1)) ** ld for t in ts]
+
+fig, (a1, a2) = plt.subplots(2, 1, figsize=(3.4, 3.9), sharex=True)
+bars = a1.bar(ts, [s * 100 for s in shell], color="#c44e52", width=0.6)
+for b_, s in zip(bars, shell):
+    a1.text(b_.get_x() + b_.get_width() / 2, s * 100 + 0.4, f"{s*100:.0f}%", ha="center", fontsize=8)
+a1.set_ylabel("shell fraction (%)")
+a1.set_ylim(0, 32)
+a1.set_title("(a) decoys in the tapered shell", fontsize=9)
+
+a2.plot(ts, acc, "o-", color="#4c72b0", label="signer probe (argmin)")
+a2.plot(ts, chance, "s--", color="#888888", ms=3, label="chance (1/n)")
 for t, a in zip(ts, acc):
-    ax.annotate(f"{a:.2f}", (t, a), textcoords="offset points", xytext=(0, 6), ha="center", fontsize=8)
-ax.set_xlabel("response-box width $t$")
-ax.set_ylabel("probe accuracy")
-ax.set_ylim(0.22, 0.35)
-ax.set_xticks(ts)
-ax.legend(loc="upper right")
+    a2.annotate(f"{a:.2f}", (t, a), textcoords="offset points", xytext=(0, 6), ha="center", fontsize=8)
+a2.set_xlabel("response-box width $t$")
+a2.set_ylabel("probe accuracy")
+a2.set_ylim(0.22, 0.35)
+a2.set_xticks(ts)
+a2.legend(loc="upper right", fontsize=7.5)
+a2.set_title("(b) signer probe", fontsize=9)
+fig.tight_layout()
 save(fig, "fig-probe")
 
 # 3. size versus n ---------------------------------------------------------
@@ -104,16 +116,24 @@ b = np.array([sig_bytes(n, "fpe") for n in ns])
 assert np.array_equal(ring, b), "attributable mode must match the regular size"
 
 fig, ax = plt.subplots(figsize=(3.4, 2.6))
-ax.plot(ns, ring / 1024, "s--", color="#999999", ms=4, label="regular = attributable (+0 B)")
-ax.plot(ns, (ring + 64) / 1024, "^-", color="#55a868", label="salted (+64 B)")
-ax.plot(ns, (ring + 3075) / 1024, "D-", color="#c44e52", label="anonymous, square (+3075 B)")
-ax.plot(ns, (ring + 8426) / 1024, "v-", color="#8172b2", label="anonymous, with $td$ (+8426 B)")
+ax.plot(ns, ring / 1024, "s", color="#999999", ms=3.4, ls=(0, (4, 2)), lw=1.1, label="regular, attributable")
+ax.plot(ns, (ring + 64) / 1024, "^", color="#55a868", ms=3.4, ls="-", lw=1.2, label="salted, $+64$ B")
+ax.plot(ns, (ring + 3075) / 1024, "D", color="#c44e52", ms=3.2, ls=(0, (4, 1.4, 1, 1.4)), lw=1.1, label="anonymous, $+3075$ B")
+ax.plot(ns, (ring + 8426) / 1024, "v", color="#8172b2", ms=3.4, ls=(0, (1, 1.2)), lw=1.3, label="anonymous, $+td$")
+# setting B of Table VII (k=4, l=5): one more response vector per member
+ring_b = np.array([32 + n * (19 * 5 * 256 // 8) for n in ns])
+ax.plot(ns, ring_b / 1024, ls=(0, (6, 1.6)), color="#dd8452", lw=1.6,
+        label="regular, setting B")
 ax.set_xscale("log", base=2)
 ax.set_xticks(ns)
 ax.set_xticklabels([str(n) for n in ns])
 ax.set_xlabel("ring size $n$")
-ax.set_ylabel("signature size (KB)")
-ax.legend(loc="upper left", fontsize=7.5)
+ax.set_ylabel("signature size (kB)")
+leg = ax.legend(loc="upper left", fontsize=6.4, frameon=False, handlelength=1.5,
+                labelspacing=0.3, borderpad=0.2, handletextpad=0.5)
+for h in leg.legend_handles:
+    h.set_markersize(3.6)
+    h.set_linewidth(1.0)
 save(fig, "fig-size")
 
 # 4. trapdoor cost ---------------------------------------------------------

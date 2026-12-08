@@ -1,4 +1,4 @@
-/* c/veil_sign.c -- self-contained VEIL v3 ring signing and verification.
+﻿/* c/veil_sign.c -- self-contained VEIL v3 ring signing and verification.
  *
  * Implements the signing and verification path of prototype/veil_core.py for
  * the REGULAR mode (veil_core.sign(embed=None)) and the ATTRIBUTABLE FPE mode
@@ -6,7 +6,8 @@
  *
  *     d = 256, k = 3, l = 4, t = 19, tau = 39, q = 8380417,
  *     payload = 32 B + 16 B MAC (mu = 384 bits), q_rounds = 16,
- *     domain = "VEIL/v3", response = t*l*d/8 = 2432 B per ring member.
+ *     domain = "VEIL/v3", response = t*VEIL_L*d/8 bytes per ring member
+ *     (2432 at L = 4, 3040 at L = 5).
  *
  * The AOS ring, the sparse binary challenge, h_chain, int_to_box/box_to_int
  * and the balanced 16-round Feistel FPE follow the Python code.  Only the key
@@ -31,7 +32,7 @@
  * Exported C API (driven by prototype/c_sign.py through ctypes):
  *   void  *veil_ctx_new(const uint8_t *seed, size_t seed_len, int n);
  *   void   veil_ctx_free(void *ctx);
- *   size_t veil_sig_size(const void *ctx);          // 32 + n * 2432
+ *   size_t veil_sig_size(const void *ctx);          // 32 + n * RESP_BYTES
  *   int    veil_n(const void *ctx);
  *   int    veil_sign(ctx, pi, msg, msg_len, extra, extra_len,
  *                    dk, dk_len, mu, mode, nonce, out, out_cap, out_len);
@@ -59,15 +60,24 @@
 
 #include "constants.h"   /* Q, D, PSI, BITREV, ROOTS, INV_ROOTS, INV_D, PSI_INV */
 
-/* paper mechanics parameters (veil_core.Params defaults) */
-#define K 3
-#define L 4
+/* paper mechanics parameters (veil_core.Params defaults).
+   The ring shape is set by VEIL_K / VEIL_L (default 3 / 4), which can be
+   overridden on the command line.  They are renamed because L is used as an
+   identifier by a system header when the macro is defined before #include. */
+#ifndef VEIL_K
+#define VEIL_K 3
+#endif
+#ifndef VEIL_L
+#define VEIL_L 4
+#endif
+#define K VEIL_K
+#define L VEIL_L
 #define TAU 39
 #define TBITS 19
-#define ND (L * D)                 /* 1024 box coefficients  */
-#define L_BITS (TBITS * ND)        /* 19456                  */
-#define RESP_BYTES (L_BITS / 8)    /* 2432                   */
-#define HALF_BYTES (L_BITS / 16)   /* 1216 = L1/8 = L2/8     */
+#define ND (L * D)                 /* L*256 box coefficients */
+#define L_BITS (TBITS * ND)        /* TBITS * L * 256        */
+#define RESP_BYTES (L_BITS / 8)    /* L * 608                */
+#define HALF_BYTES (L_BITS / 16)   /* L * 304 = L1/8 = L2/8  */
 #define MU_BYTES 48                /* 32 B payload + 16 B MAC */
 #define MU_BITS (MU_BYTES * 8)     /* 384                    */
 #define Q_ROUNDS 16
@@ -75,7 +85,7 @@
 #define BOX_M 39                   /* tau * eta              */
 #define Y_LIMIT (BOX_H + BOX_M)    /* H + M: mask box superset */
 #define Y_RANGE (2 * Y_LIMIT)      /* 524366 < 2^19          */
-#define MAX_N 32
+#define MAX_N 64
 #define DK_MAX 64
 #define C1_BYTES 32
 #define DOMAIN_LEN 8
@@ -477,7 +487,7 @@ static void feistel_f(const uint8_t *dk, size_t dklen, uint16_t rnd,
     (void)shake256(in, dklen + 2 + HALF_BYTES, out, HALF_BYTES);
 }
 
-/* 16-round balanced Feistel; x and out are 2432-byte big-endian integers.    */
+/* 16-round balanced Feistel; x and out are RESP_BYTES-byte big-endian ints.  */
 static void feistel_perm(const uint8_t *dk, size_t dklen,
                          const uint8_t *x, uint8_t *out)
 {

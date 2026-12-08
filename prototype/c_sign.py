@@ -1,9 +1,9 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """ctypes harness for the C VEIL ring signer (c/veil_sign.c).
 
 Runs, for n = 4, 8, 16:
   * a self-test: sign -> verify must succeed, a tampered signature must fail,
-  * the serialized signature size (32 + n * 2432 bytes),
+  * the serialized signature size (32 + n * RESP_BYTES, 2432 B at K=3, L=4),
   * a sign / verify benchmark (mean over --reps repetitions, default 200),
 for the REGULAR mode (veil_core.sign(embed=None)) and the ATTRIBUTABLE FPE
 mode (veil_core.sign(embed="fpe")).  Results go to prototype/results/c_sign.json.
@@ -37,7 +37,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 TEMP = Path(tempfile.gettempdir())
 IS_WIN = platform.system() == "Windows"
-LIB_PATH = TEMP / ("veil_sign.dll" if IS_WIN else "veil_sign.so")
+# Ring shape of the C build.  Both are compile-time constants in
+# c/veil_sign.c; override with VEIL_K / VEIL_L; the build passes -DVEIL_K / -DVEIL_L.
+K = int(os.environ.get("VEIL_K", "3"))
+L = int(os.environ.get("VEIL_L", "4"))
+RESP_BYTES = 19 * L * 256 // 8          # t * L * d / 8; 2432 at L=4, 3040 at L=5
+
+_ext = "dll" if IS_WIN else "so"
+_tag = "" if (K, L) == (3, 4) else f"_k{K}l{L}"
+LIB_PATH = TEMP / f"veil_sign{_tag}.{_ext}"
 DLL_PATH = LIB_PATH  # historical name used below
 
 def _first_dir(candidates):
@@ -73,7 +81,6 @@ DLL_SEARCH_DIRS = tuple(
 )
 
 SIG_C1_BYTES = 32
-RESP_BYTES = 2432
 PAYLOAD_BYTES = 32
 MAC_BYTES = 16
 MU_BYTES = PAYLOAD_BYTES + MAC_BYTES
@@ -87,6 +94,7 @@ _dll_dir_handles: list[object] = []
 # build / load
 # --------------------------------------------------------------------------
 def build_dll() -> None:
+    shape = [f"-DVEIL_K={K}", f"-DVEIL_L={L}"]
     if IS_WIN:
         cmd = [
             str(GCC), "-O3", "-shared", "-static-libgcc",
@@ -95,6 +103,7 @@ def build_dll() -> None:
             "-I", str(ROOT / "c"),
             "-I", str(OPENSSL_INCLUDE),
             "-L", str(OPENSSL_LIB),
+            *shape,
             "-lcrypto",
         ]
     else:
@@ -103,6 +112,7 @@ def build_dll() -> None:
             "-o", str(LIB_PATH),
             str(ROOT / "c" / "veil_sign.c"),
             "-I", str(ROOT / "c"),
+            *shape,
             "-lcrypto",
         ]
     print("build:", " ".join(cmd))
@@ -477,12 +487,12 @@ def main(argv: list[str] | None = None) -> int:
         "harness": "prototype/c_sign.py",
         "dll": str(DLL_PATH),
         "params": {
-            "d": 256, "k": 3, "l": 4, "t": 19, "tau": 39, "eta": 1,
+            "d": 256, "k": K, "l": L, "t": 19, "tau": 39, "eta": 1,
             "q": 8380417, "q_rounds": 16, "domain": "VEIL/v3",
             "payload_bytes": PAYLOAD_BYTES, "mac_bytes": MAC_BYTES,
             "mu_bits": 8 * MU_BYTES, "resp_bytes": RESP_BYTES,
             "c1_bytes": SIG_C1_BYTES,
-            "sig_size_formula": "32 + n * 2432",
+            "sig_size_formula": f"32 + n * {RESP_BYTES}",
         },
         "selftest": {},
         "benchmark": {"reps": args.reps, "results": {}},
@@ -525,8 +535,10 @@ def main(argv: list[str] | None = None) -> int:
 
     if 4 in ns:
         size4 = report["selftest"]["regular"]["n=4"]["size_bytes"]
-        if size4 != 9760:
-            raise SystemExit(f"n=4 signature size is {size4}, expected 9760")
+        expected4 = SIG_C1_BYTES + 4 * RESP_BYTES
+        if size4 != expected4:
+            raise SystemExit(
+                f"n=4 signature size is {size4}, expected {expected4}")
 
     print()
     print(f"benchmark: {args.reps} repetitions per (n, mode)")

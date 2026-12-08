@@ -48,14 +48,17 @@ not tied to a target level, and no side-channel hardening is attempted.
 | Anonymous, square carrier | 12835 B (+3075) |
 | Anonymous, with trapdoor | 18186 B (+8426) |
 
-Probe accuracy with the corrected mask box: 0.241 / 0.250 / 0.248 / 0.255
-for `t = 18, 19, 20, 21` (chance 0.25, s.e. 0.014). Mask rejection:
+Probe accuracy with the corrected mask box: 0.248 / 0.246 / 0.252 / 0.244
+for `t = 18, 19, 20, 21` (20000 trials, chance 0.25; Wilson 95% intervals and
+the TOST p-values are in `results/probe_fix.json`). The shrunk-mask ablation
+gives 0.340 / 0.291 / 0.276 / 0.249 at 5000 trials. Mask rejection:
 26% / 14% / 7% / 4%.
 
 ## Running
 
 ```
 python bench_py.py
+python probe_power.py             # 20000 uniform / 5000 tapered trials -> results/probe_fix.json
 python c_sign.py --reps 60        # needs the shared library, see ../REPRODUCE.md
 ```
 

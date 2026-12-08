@@ -1,0 +1,69 @@
+{
+ "note": "infinity-norm SIS estimate, lattice-estimator with sage; see estimator/est_kernel.py",
+ "q": 8380417,
+ "paper": [
+  {
+   "k": 3,
+   "l": 4,
+   "t": 18,
+   "key_recovery_bits": 175.7,
+   "kernel_n": 768,
+   "kernel_m": 1280,
+   "kernel_bound": 262222,
+   "kernel_bits": 125.4
+  },
+  {
+   "k": 3,
+   "l": 4,
+   "t": 19,
+   "key_recovery_bits": 144.9,
+   "kernel_n": 768,
+   "kernel_m": 1280,
+   "kernel_bound": 524366,
+   "kernel_bits": 111.5
+  },
+  {
+   "k": 3,
+   "l": 4,
+   "t": 20,
+   "key_recovery_bits": 122.9,
+   "kernel_n": 768,
+   "kernel_m": 1280,
+   "kernel_bound": 1048654,
+   "kernel_bits": 100.5
+  },
+  {
+   "k": 3,
+   "l": 4,
+   "t": 21,
+   "key_recovery_bits": 106.7,
+   "kernel_n": 768,
+   "kernel_m": 1280,
+   "kernel_bound": 2097230,
+   "kernel_bits": 91.6
+  }
+ ],
+ "alternatives": [
+  {
+   "k": 4,
+   "l": 5,
+   "t": 18,
+   "key_recovery_bits": 286.6,
+   "kernel_n": 1024,
+   "kernel_m": 1536,
+   "kernel_bound": 262222,
+   "kernel_bits": 187.0
+  },
+  {
+   "k": 4,
+   "l": 5,
+   "t": 19,
+   "key_recovery_bits": 226.4,
+   "kernel_n": 1024,
+   "kernel_m": 1536,
+   "kernel_bound": 524366,
+   "kernel_bits": 161.8
+  }
+ ],
+ "dilithium2_msis_same_model": 152.2
+}

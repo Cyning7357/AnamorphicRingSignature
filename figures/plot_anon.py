@@ -38,8 +38,11 @@ for sampler, colour, marker, label in (
     ("uniform", "#4f81bd", "o", "enlarged mask box"),
 ):
     pts = [r for r in rows if r["sampler"] == sampler]
-    a2.plot([r["t"] for r in pts], [r["probe"] for r in pts],
-            marker=marker, color=colour, linewidth=1.0, markersize=4, label=label)
+    xs = [r["t"] for r in pts]
+    ys = [r["probe"] for r in pts]
+    err = [(r["ci_hi"] - r["ci_lo"]) / 2 for r in pts]
+    a2.errorbar(xs, ys, yerr=err, marker=marker, color=colour, linewidth=1.0,
+                markersize=4, capsize=2, elinewidth=0.6, label=label)
 a2.axhline(0.25, color="#808080", linestyle="--", linewidth=0.8)
 a2.text(18.05, 0.2525, "chance", fontsize=6.5, color="#606060", ha="left", va="bottom")
 a2.set_xlabel("response-box width $t$")
@@ -49,10 +52,10 @@ a2.set_ylim(0.22, 0.37)
 a2.set_title("(b) signer probe", fontsize=8, loc="left")
 a2.legend(fontsize=6.5, frameon=False, loc="upper right")
 
-fig.tight_layout(pad=0.4)
+fig.tight_layout(pad=0.15)
 out = Path("figures/plots")
 out.mkdir(parents=True, exist_ok=True)
-fig.savefig(out / "fig-anon.pdf")
-fig.savefig(out / "fig-anon.png", dpi=300)
+fig.savefig(out / "fig-anon.pdf", bbox_inches="tight", pad_inches=0.01)
+fig.savefig(out / "fig-anon.png", dpi=400, bbox_inches="tight", pad_inches=0.01)
 print("wrote fig-anon")
 

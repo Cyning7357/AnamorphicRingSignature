@@ -25,6 +25,7 @@ If ProVerif is blocked by an application-control policy, run `proverif/enroll.pv
 cd prototype
 python veil_core.py        # self-test; prints 9760 / 9824 / 10896 and extraction results
 python eval_full.py        # E1-E5 -> results/full.json
+python probe_power.py      # probe power: 20000 uniform / 5000 tapered trials, Wilson CI + TOST -> results/probe_fix.json
 python probe_vs_t.py       # probe vs box width -> results/probe_vs_t.json
 python cost_model.py       # per-operation costs and the predicted total
 python dual_regev.py       # real CPA dual Regev; ciphertext 3075 B
@@ -45,7 +46,8 @@ gcc -O3 -shared -static-libgcc -o "$TEMP/veil_sign.dll" veil_sign.c -I . -L "$MI
 strip "$TEMP/veil_sign.dll"   # required here: the unstripped build is blocked by the app-control policy
 # copy libcrypto-3-x64.dll next to it in %TEMP%
 cd ../prototype
-python c_sign.py --reps 60    # self-test (incl. Merkle vs Python) + timings -> results/c_sign.json
+python c_sign.py --reps 40 --ns 4,8,16,64   # Table V: setting A -> results/c_sign_wsl_k3l4.json
+VEIL_K=4 VEIL_L=5 python c_sign.py --reps 40 --ns 4,8,16,64   # Table V: setting B -> results/c_sign_wsl_k4l5.json
 python bench_py.py            # Python reference timings -> results/py_bench.json
 
 If even the stripped DLL is refused with `WinError 4551`, the host's application-control
@@ -55,7 +57,8 @@ policy is blocking newly built binaries; use WSL instead (below).
 #   sudo apt install build-essential libssl-dev python3
 cd /mnt/d/Projects/"Anamorphic Ring Signature"
 gcc -O3 -shared -fPIC -o /tmp/veil_sign.so c/veil_sign.c -I c -lcrypto
-python3 prototype/c_sign.py --reps 100
+python3 prototype/c_sign.py --reps 40 --ns 4,8,16,64            # setting A (default)
+VEIL_K=4 VEIL_L=5 python3 prototype/c_sign.py --reps 40 --ns 4,8,16,64   # setting B
 
 cd ../proverif
 proverif enroll.pv            # payload secrecy true, correspondence true
@@ -85,8 +88,8 @@ latexmk -pdf veil.tex
 | Extraction accuracy | 300/300 | `eval_full.py` E3 |
 | Framing / transplant / wrong root | 200/200 each | `eval_full.py` E4 |
 | Linking same / different | 200/200, 0/200 | `eval_full.py` E5 |
-| Signer probe at t=18..21, enlarged mask | 0.241 / 0.250 / 0.248 / 0.255 | `probe_fix.json` |
-| Signer probe at t=18..21, shrunk mask (ablation) | 0.346 / 0.277 / 0.287 / 0.255 | `probe_fix.json` |
+| Signer probe at t=18..21, enlarged mask | 0.248 / 0.246 / 0.252 / 0.244 (20000 trials) | `probe_fix.json` |
+| Signer probe at t=18..21, shrunk mask (ablation) | 0.340 / 0.291 / 0.276 / 0.249 (5000 trials) | `probe_fix.json` |
 | Mask rejection at t=18..21 | 26.3% / 14.1% / 7.3% / 3.7% | `probe_fix.json` |
 | Trapdoor carrier | 8426 B, 1155 B square | `td_demo.py` |
 | Sign / verify at n=4 | 1.9 ms / 1.7 ms (regular), 2.2 ms / 1.6 ms (attributable) | `bench_py.py` |
@@ -95,6 +98,7 @@ latexmk -pdf veil.tex
 | C end-to-end, n=4, attributable (median) | 0.32 ms sign / 0.10 ms verify / 0.24 ms extract | `c_sign.py` |
 | C end-to-end, n=16, attributable (median) | 1.47 ms sign / 0.41 ms verify / 0.99 ms extract | `c_sign.py` |
 | MSIS estimate (k=3, t=19, infinity norm) | 144.9 bit (Dilithium2, same model: 152.2) | `estimator/est_sis3.py` |
+| MSIS estimate, kernel instance of the reduction (k=3, t=19, bound 2(H+M)) | 111.5 bit | `estimator/est_kernel.py` |
 | MCP log / crypto | 34208 B / 16-24 ms | `mcp_demo.py` |
 | ProVerif | secrecy true, correspondence true | `enroll.pv` |
 
@@ -120,7 +124,25 @@ tar xzf le.tar.gz && mv lattice-estimator-main ~/lattice-estimator
 ~/miniforge3/bin/sage -c "import sys; sys.path.insert(0, '$HOME/lattice-estimator'); print('ok')"
 ```
 
-`estimator/est_sis3.py` sweeps `k = 1..4` at `t = 19` and `t = 18..21` at `k = 3`, using the infinity-norm bound `2^t` given by the acceptance test `z in B`. `estimator/calib.py` runs the same estimator on `Dilithium2_MSIS_WkUnf` as a calibration point.
+`estimator/est_sis3.py` and `estimator/calib.py` price signing-key recovery: a short `s` with `A s = t_i`, `n = k*d = 768`, `m = l*d = 1024`, bound `2^t`.
+
+The forgery reduction of Section VI-C extracts a short vector in the kernel of `[A | -t_i]` instead, with `m = l*d + d = 1280` columns and bound `2(H+M)`. `estimator/est_kernel.py` prices both instances and writes `kernel_instance.json`:
+
+| t | key recovery (bit) | kernel instance (bit) |
+|---|---|---|
+| 18 | 175.7 | 125.4 |
+| 19 | 144.9 | 111.5 |
+| 20 | 122.9 | 100.5 |
+| 21 | 106.7 | 91.6 |
+
+The kernel column is the security the reduction actually gives. It is the number to quote against a target level; the table in the paper reports both and says which is which. Run it from the home directory so the repository's own `estimator/` directory does not shadow the package:
+
+```
+export PATH=~/miniforge3/bin:$PATH
+cp estimator/est_kernel.py ~/est_kernel.py
+cd ~ && PYTHONPATH=~/lattice-estimator ~/miniforge3/bin/sage ~/est_kernel.py
+```
+
 
 ## Anonymisation checklist (for submission)
 

@@ -1,0 +1,51 @@
+{
+ "purpose": "feasibility of option 3 (k=4, l=5) before committing; option 1 (k=3, l=4) remains the archived baseline",
+ "python_prototype": {
+  "k=3,l=4,t=19": {
+   "pk_bytes": 11520,
+   "sig_n4": 9760,
+   "salted_n4": 9824,
+   "anon_n4": 12899,
+   "resp_bytes": 2432,
+   "reject": 0.1413,
+   "sign_ms": 1.71,
+   "verify_ms": 1.55,
+   "extract_ms": 1.62,
+   "challenge_bits": 235.1,
+   "kernel_msis_bits": 111.5
+  },
+  "k=4,l=5,t=19": {
+   "pk_bytes": 18432,
+   "sig_n4": 12192,
+   "salted_n4": 12256,
+   "anon_n4": 15331,
+   "resp_bytes": 3040,
+   "reject": 0.1734,
+   "sign_ms": 2.08,
+   "verify_ms": 1.91,
+   "extract_ms": 2.24,
+   "challenge_bits": 247.9,
+   "kernel_msis_bits": 161.8
+  },
+  "k=4,l=5,t=18": {
+   "pk_bytes": 18432,
+   "sig_n4": 11552,
+   "salted_n4": 11616,
+   "anon_n4": 12688,
+   "resp_bytes": 2880,
+   "reject": 0.3167,
+   "sign_ms": 2.15,
+   "kernel_msis_bits": 187.0
+  }
+ },
+ "sizes_by_n_k4l5": {
+  "2": 6112,
+  "4": 12192,
+  "8": 24352,
+  "16": 48672,
+  "64": 194592
+ },
+ "correctness": "all four modes (regular, fpe, salt, ae) sign and verify; fpe and salt extraction return the payload; k=4,l=5 needs no code change in veil_core (Params is generic)",
+ "c_implementation": "K=3 and L=4 are compile-time constants in c/veil_sign.c:63-64; derived macros recompute ND/L_BITS/RESP_BYTES, but the ctypes harness prototype/c_sign.py:76 hardcodes RESP_BYTES=2432. Rebuild blocked in this workspace: gcc is refused by the application-control policy (os error 4551), same as git. The C timings for k=4,l=5 must be re-measured on the original machine.",
+ "verdict": "option 3 runs in the Python prototype; the blocker is tooling, not cryptography."
+}

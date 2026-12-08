@@ -1,0 +1,393 @@
+{
+  "harness": "prototype/c_sign.py",
+  "dll": "/tmp/veil_sign_k4l5.so",
+  "params": {
+    "d": 256,
+    "k": 4,
+    "l": 5,
+    "t": 19,
+    "tau": 39,
+    "eta": 1,
+    "q": 8380417,
+    "q_rounds": 16,
+    "domain": "VEIL/v3",
+    "payload_bytes": 32,
+    "mac_bytes": 16,
+    "mu_bits": 384,
+    "resp_bytes": 3040,
+    "c1_bytes": 32,
+    "sig_size_formula": "32 + n * 3040"
+  },
+  "selftest": {
+    "regular": {
+      "n=4": {
+        "size_bytes": 12192,
+        "size_expected": 12192,
+        "size_ok": true,
+        "sign_ok": true,
+        "verify_ok": true,
+        "tamper_c1_rejected": true,
+        "tamper_response_rejected": true,
+        "tamper_message_rejected": true,
+        "tamper_extra_rejected": true,
+        "extract_bot": true,
+        "link_same_member_epoch": true,
+        "link_other_member": true,
+        "link_other_epoch": true,
+        "pass": true
+      },
+      "n=8": {
+        "size_bytes": 24352,
+        "size_expected": 24352,
+        "size_ok": true,
+        "sign_ok": true,
+        "verify_ok": true,
+        "tamper_c1_rejected": true,
+        "tamper_response_rejected": true,
+        "tamper_message_rejected": true,
+        "tamper_extra_rejected": true,
+        "extract_bot": true,
+        "link_same_member_epoch": true,
+        "link_other_member": true,
+        "link_other_epoch": true,
+        "pass": true
+      },
+      "n=16": {
+        "size_bytes": 48672,
+        "size_expected": 48672,
+        "size_ok": true,
+        "sign_ok": true,
+        "verify_ok": true,
+        "tamper_c1_rejected": true,
+        "tamper_response_rejected": true,
+        "tamper_message_rejected": true,
+        "tamper_extra_rejected": true,
+        "extract_bot": true,
+        "link_same_member_epoch": true,
+        "link_other_member": true,
+        "link_other_epoch": true,
+        "pass": true
+      },
+      "n=64": {
+        "size_bytes": 194592,
+        "size_expected": 194592,
+        "size_ok": true,
+        "sign_ok": true,
+        "verify_ok": true,
+        "tamper_c1_rejected": true,
+        "tamper_response_rejected": true,
+        "tamper_message_rejected": true,
+        "tamper_extra_rejected": true,
+        "extract_bot": true,
+        "link_same_member_epoch": true,
+        "link_other_member": true,
+        "link_other_epoch": true,
+        "pass": true
+      }
+    },
+    "fpe": {
+      "n=4": {
+        "size_bytes": 12192,
+        "size_expected": 12192,
+        "size_ok": true,
+        "sign_ok": true,
+        "verify_ok": true,
+        "tamper_c1_rejected": true,
+        "tamper_response_rejected": true,
+        "tamper_message_rejected": true,
+        "tamper_extra_rejected": true,
+        "extract_payload": true,
+        "extract_signer": true,
+        "link_same_member_epoch": true,
+        "link_other_member": true,
+        "link_other_epoch": true,
+        "pass": true
+      },
+      "n=8": {
+        "size_bytes": 24352,
+        "size_expected": 24352,
+        "size_ok": true,
+        "sign_ok": true,
+        "verify_ok": true,
+        "tamper_c1_rejected": true,
+        "tamper_response_rejected": true,
+        "tamper_message_rejected": true,
+        "tamper_extra_rejected": true,
+        "extract_payload": true,
+        "extract_signer": true,
+        "link_same_member_epoch": true,
+        "link_other_member": true,
+        "link_other_epoch": true,
+        "pass": true
+      },
+      "n=16": {
+        "size_bytes": 48672,
+        "size_expected": 48672,
+        "size_ok": true,
+        "sign_ok": true,
+        "verify_ok": true,
+        "tamper_c1_rejected": true,
+        "tamper_response_rejected": true,
+        "tamper_message_rejected": true,
+        "tamper_extra_rejected": true,
+        "extract_payload": true,
+        "extract_signer": true,
+        "link_same_member_epoch": true,
+        "link_other_member": true,
+        "link_other_epoch": true,
+        "pass": true
+      },
+      "n=64": {
+        "size_bytes": 194592,
+        "size_expected": 194592,
+        "size_ok": true,
+        "sign_ok": true,
+        "verify_ok": true,
+        "tamper_c1_rejected": true,
+        "tamper_response_rejected": true,
+        "tamper_message_rejected": true,
+        "tamper_extra_rejected": true,
+        "extract_payload": true,
+        "extract_signer": true,
+        "link_same_member_epoch": true,
+        "link_other_member": true,
+        "link_other_epoch": true,
+        "pass": true
+      }
+    }
+  },
+  "benchmark": {
+    "reps": 40,
+    "results": {
+      "regular": {
+        "n=4": {
+          "size_bytes": 12192,
+          "sign": {
+            "mean_ms": 0.20717589999996733,
+            "median_ms": 0.17231599999867342,
+            "min_ms": 0.16435899999933667,
+            "max_ms": 0.5566869999995561,
+            "stdev_ms": 0.09142538096771329,
+            "n": 40
+          },
+          "verify": {
+            "mean_ms": 0.13241642499979278,
+            "median_ms": 0.12964549999949782,
+            "min_ms": 0.12786799999986442,
+            "max_ms": 0.15290099999987206,
+            "stdev_ms": 0.0060147282943894065,
+            "n": 40
+          },
+          "extract": {
+            "mean_ms": 0.33034804999996226,
+            "median_ms": 0.30313049999897146,
+            "min_ms": 0.2919800000000805,
+            "max_ms": 0.8132980000006285,
+            "stdev_ms": 0.09571627341218884,
+            "n": 40
+          }
+        },
+        "n=8": {
+          "size_bytes": 24352,
+          "sign": {
+            "mean_ms": 0.3921269000000116,
+            "median_ms": 0.35206949999988524,
+            "min_ms": 0.331173999999379,
+            "max_ms": 0.8234589999993602,
+            "stdev_ms": 0.11227003221916385,
+            "n": 40
+          },
+          "verify": {
+            "mean_ms": 0.2674926999999272,
+            "median_ms": 0.2608969999986499,
+            "min_ms": 0.2534829999980559,
+            "max_ms": 0.3692410000013524,
+            "stdev_ms": 0.019082866477495936,
+            "n": 40
+          },
+          "extract": {
+            "mean_ms": 0.6210398249997695,
+            "median_ms": 0.6066314999984002,
+            "min_ms": 0.5879240000012942,
+            "max_ms": 0.7937579999968136,
+            "stdev_ms": 0.04745828956355876,
+            "n": 40
+          }
+        },
+        "n=16": {
+          "size_bytes": 48672,
+          "sign": {
+            "mean_ms": 0.7318744249998232,
+            "median_ms": 0.6440960000002605,
+            "min_ms": 0.6225889999988965,
+            "max_ms": 1.281684999998589,
+            "stdev_ms": 0.18920231130831394,
+            "n": 40
+          },
+          "verify": {
+            "mean_ms": 0.5430862999999064,
+            "median_ms": 0.5316094999994192,
+            "min_ms": 0.5147150000013312,
+            "max_ms": 0.7057209999992153,
+            "stdev_ms": 0.03781376101109086,
+            "n": 40
+          },
+          "extract": {
+            "mean_ms": 1.256666675000151,
+            "median_ms": 1.2236095000002223,
+            "min_ms": 1.1710349999987102,
+            "max_ms": 1.5856000000020742,
+            "stdev_ms": 0.08700877361698812,
+            "n": 40
+          }
+        },
+        "n=64": {
+          "size_bytes": 194592,
+          "sign": {
+            "mean_ms": 3.0529322000002246,
+            "median_ms": 2.7511815000007545,
+            "min_ms": 2.6341010000017206,
+            "max_ms": 5.380961000000184,
+            "stdev_ms": 0.766040191027883,
+            "n": 40
+          },
+          "verify": {
+            "mean_ms": 2.1983348250000034,
+            "median_ms": 2.1298969999996586,
+            "min_ms": 2.067960000001534,
+            "max_ms": 2.932467000000827,
+            "stdev_ms": 0.17372086960282562,
+            "n": 40
+          },
+          "extract": {
+            "mean_ms": 4.991302999999903,
+            "median_ms": 4.955516499999035,
+            "min_ms": 4.760334000000199,
+            "max_ms": 5.434221000001571,
+            "stdev_ms": 0.1936039014879426,
+            "n": 40
+          }
+        }
+      },
+      "fpe": {
+        "n=4": {
+          "size_bytes": 12192,
+          "sign": {
+            "mean_ms": 0.4584338249996378,
+            "median_ms": 0.4112905000006606,
+            "min_ms": 0.3805680000006362,
+            "max_ms": 0.7847909999973979,
+            "stdev_ms": 0.11410014469389108,
+            "n": 40
+          },
+          "verify": {
+            "mean_ms": 0.1355124000000707,
+            "median_ms": 0.13135600000069303,
+            "min_ms": 0.1266740000005484,
+            "max_ms": 0.16054800000020464,
+            "stdev_ms": 0.008351707293227574,
+            "n": 40
+          },
+          "extract": {
+            "mean_ms": 0.30263282499971567,
+            "median_ms": 0.3006870000010764,
+            "min_ms": 0.29502199999953405,
+            "max_ms": 0.3247000000001776,
+            "stdev_ms": 0.0073265071884854845,
+            "n": 40
+          }
+        },
+        "n=8": {
+          "size_bytes": 24352,
+          "sign": {
+            "mean_ms": 0.9851234000004538,
+            "median_ms": 0.8663855000001774,
+            "min_ms": 0.8305489999997917,
+            "max_ms": 2.202281000002415,
+            "stdev_ms": 0.3231484053749163,
+            "n": 40
+          },
+          "verify": {
+            "mean_ms": 0.27416907499979715,
+            "median_ms": 0.2603925000013163,
+            "min_ms": 0.25278500000069926,
+            "max_ms": 0.5830580000001362,
+            "stdev_ms": 0.052595190948443914,
+            "n": 40
+          },
+          "extract": {
+            "mean_ms": 0.6290004249995818,
+            "median_ms": 0.6033474999984634,
+            "min_ms": 0.5870160000007729,
+            "max_ms": 1.0499320000008083,
+            "stdev_ms": 0.07938172016921315,
+            "n": 40
+          }
+        },
+        "n=16": {
+          "size_bytes": 48672,
+          "sign": {
+            "mean_ms": 2.0555171249999837,
+            "median_ms": 1.8181354999988741,
+            "min_ms": 1.7302850000007197,
+            "max_ms": 4.372609000000693,
+            "stdev_ms": 0.6241863191892159,
+            "n": 40
+          },
+          "verify": {
+            "mean_ms": 0.5308581000000423,
+            "median_ms": 0.5240090000011577,
+            "min_ms": 0.5131990000002418,
+            "max_ms": 0.6439769999992961,
+            "stdev_ms": 0.02490397373257056,
+            "n": 40
+          },
+          "extract": {
+            "mean_ms": 1.251409650000035,
+            "median_ms": 1.2038445000008835,
+            "min_ms": 1.173153999999954,
+            "max_ms": 1.795685999997687,
+            "stdev_ms": 0.126809856322527,
+            "n": 40
+          }
+        },
+        "n=64": {
+          "size_bytes": 194592,
+          "sign": {
+            "mean_ms": 8.523470400000033,
+            "median_ms": 7.72655450000137,
+            "min_ms": 7.2414569999992295,
+            "max_ms": 16.561575000000772,
+            "stdev_ms": 2.345309952718855,
+            "n": 40
+          },
+          "verify": {
+            "mean_ms": 2.1377954999997506,
+            "median_ms": 2.093282500000626,
+            "min_ms": 2.0625739999999837,
+            "max_ms": 2.4485910000002775,
+            "stdev_ms": 0.0988572602671005,
+            "n": 40
+          },
+          "extract": {
+            "mean_ms": 4.874929525000038,
+            "median_ms": 4.828193999999897,
+            "min_ms": 4.725777000000875,
+            "max_ms": 5.360595999999163,
+            "stdev_ms": 0.1445358381047,
+            "n": 40
+          }
+        }
+      }
+    }
+  },
+  "notes": [
+    "Keys (A, s_i), y and the decoys are derived from SHAKE-256(seed, nonce) rather than NumPy's RNG; signatures verify with this C verifier and match Python's serialized size, but are not byte-identical to Python's.",
+    "Only the REGULAR (embed=None) and ATTRIBUTABLE FPE (embed='fpe') modes are implemented.",
+    "Link tags and FPE extraction (feistel_inv) are implemented; Merkle roots, salt/ae modes and constant-time serialization remain Python-only.",
+    "mu = (32-byte payload << 128) | first 16 bytes of HMAC-SHA256(dk_mac, payload); the MAC is computed in Python and passed as 48 bytes."
+  ],
+  "kernel_selftest": true,
+  "merkle_selftest": true,
+  "all_pass": true
+}
